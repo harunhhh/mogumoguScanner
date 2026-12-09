@@ -10,11 +10,11 @@ _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 _INPUT_SIZE = (224, 224)
 
 # TTA用に切り出す前に長辺をここまで縮める。スマホの写真をそのまま扱うと
-# 元解像度の画像を6枚同時に保持することになり、メモリを数百MB使ってしまう。
-# 最小のズーム(0.8)でも512pxが残り、最終的に224pxへ縮めるため精度には影響しない
+# 元解像度の画像を4枚同時に保持することになり、メモリを数百MB使ってしまう。
+# 最小のズーム(0.9)でも576pxが残り、最終的に224pxへ縮めるため精度には影響しない
 _TTA_MAX_SIDE = 640
 
-# TTAの推論を何枚ずつまとめるか。6枚を一度に流すと中間層の出力が同時に確保され、
+# TTAの推論を何枚ずつまとめるか。4枚を一度に流すと中間層の出力が同時に確保され、
 # Renderの無料枠(512MB)を超える。分割しても平均する値は変わらないので精度に影響しない
 _TTA_BATCH = 2
 
@@ -75,7 +75,10 @@ class FoodAI:
         return np.asarray(img, dtype=np.float32) / 255.0
 
     def _tta_augmentations(self, pil_image: Image.Image) -> list:
-        """TTA用の拡張画像リストを生成する（中央ズーム3段 × 水平反転の6パターン）。
+        """TTA用の拡張画像リストを生成する（中央ズーム2段 × 水平反転の4パターン）。
+
+        枚数ごとの精度と推論時間は eval_tta.py で測った。ズーム0.8を加えた6パターンは
+        Top-1 が4パターンと同じで、推論時間が約1.5倍かかったため4パターンにしている。
 
         学習時のデータ拡張（train.py）は水平反転・回転(0.05)・ズーム(0.2)・
         コントラスト(0.2)。TTAではそのうち水平反転とズームだけを使う。
@@ -91,7 +94,7 @@ class FoodAI:
 
         w, h = source.size
         variants = []
-        for zoom in (1.0, 0.9, 0.8):
+        for zoom in (1.0, 0.9):
             cw, ch = int(w * zoom), int(h * zoom)
             left, top = (w - cw) // 2, (h - ch) // 2
             img = source.crop((left, top, left + cw, top + ch))
