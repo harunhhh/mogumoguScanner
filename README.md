@@ -331,6 +331,7 @@ python train.py --data-dir ~/datasets/UECFOOD100
   - GitHubを用いない開発だったため、結合作業やチームの方針決定・指示出しを担当
   - 開発中、認識の齟齬から異なる仕様のものを作っていたメンバーがいた際は、すり合わせの時間を作りUIを紙に書いて再確認することで認識を合わせた
 - 推論時の TTA（Test-Time Augmentation）と「判定不能」の実装
+  - 確信度10%未満、または1位と2位の差が3ポイント未満の場合は「判定不能」と表示する
 - 学習コードはチームの別のメンバーが担当した（当時のコードが [`learning_code.txt`](learning_code.txt)）
 
 ### 授業の後に個人で行ったこと
@@ -341,7 +342,6 @@ python train.py --data-dir ~/datasets/UECFOOD100
 - 推論部分の見直し（[`backend/ai_logic.py`](backend/ai_logic.py)）
   - TTA の変換を、学習時のデータ拡張に含まれるもの（中央ズーム・水平反転）に合わせた
   - TTA の枚数ごとの精度と推論時間を測り、精度が変わらず速い4パターンに減らした（6パターンから変更、[`eval_tta.py`](eval_tta.py)）
-  - 確信度10%未満、または1位と2位の差が3ポイント未満の場合は「判定不能」と表示する
 - 技術選定・アーキテクチャ移行
   - 授業では Python の Streamlit で UI を作っていたが、React/Next.js を学びたいという思いと、背景ぼかしやカードUI・グラデーションボタンなど独自デザインを作り込む中で Streamlit のコンポーネント制約が大きくなったため、フロントエンドを Next.js（React/TypeScript/Tailwind CSS）に、AI推論部分を FastAPI の `/predict` エンドポイントとして切り出す構成に移行
   - Vercel（フロントエンド）・Render（バックエンド、Docker）へのデプロイ
